@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+
+  <title>ل بسبوستى🌚😘</title>
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="🌷 باقة مخصوص ليكي" />
+  <meta property="og:description"
+        content="مفاجأة صغيرة معمولة بكل حب علشانك ❤️" />
+
+  <meta property="og:image"
+        content="https://omardraz973-tech.github.io/flower3/preview.png" />
+  <meta property="og:image:secure_url"
+        content="https://omardraz973-tech.github.io/flower3/preview.png" />
+  <meta property="og:image:width" content="1672" />
+  <meta property="og:image:height" content="941" />
+  <meta property="og:image:type" content="image/png" />
+
+  <meta property="og:url"
+        content="https://omardraz973-tech.github.io/flower3/" />
+  <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #050505;
+        overflow: hidden;
+      }
+      body {
+        height: 100dvh;
+      }
+      video {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #050505;
+        display: block;
+      }
+      #v {
+        z-index: 1;
+      }
+      #intro {
+        z-index: 2;
+      }
+      #intro[hidden] {
+        display: none;
+      }
+      #mute {
+        position: fixed;
+        top: calc(14px + env(safe-area-inset-top));
+        left: calc(14px + env(safe-area-inset-left));
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.1);
+        color: #f2f2f2;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        z-index: 4;
+      }
+      #mute[hidden] {
+        display: none;
+      }
+      #mute svg {
+        width: 22px;
+        height: 22px;
+        display: block;
+      }
+      #mute .off {
+        display: none;
+      }
+      #mute.muted .on {
+        display: none;
+      }
+      #mute.muted .off {
+        display: block;
+      }
+      #hint {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(20px + env(safe-area-inset-bottom));
+        text-align: center;
+        z-index: 3;
+        pointer-events: none;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Tahoma,
+          sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+        letter-spacing: 0.2px;
+        color: rgba(255, 255, 255, 0.42);
+        opacity: 0;
+        transition: opacity 0.7s ease;
+      }
+      #hint.show {
+        opacity: 1;
+      }
+      #hint[hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <video
+      id="v"
+      muted
+      loop
+      playsinline
+      preload="auto"
+      disablepictureinpicture
+    ></video>
+    <video
+      id="intro"
+      muted
+      playsinline
+      autoplay
+      preload="auto"
+      disablepictureinpicture
+    ></video>
+    <audio id="song" src="music.mp3" autoplay loop preload="auto"></audio>
+    <button id="mute" class="muted" hidden aria-label="sound">
+      <svg
+        class="on"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4 9v6h3.5L12 19V5L7.5 9H4z" />
+        <path d="M16 8.5a5 5 0 0 1 0 7" />
+        <path d="M18.5 6a8.5 8.5 0 0 1 0 12" />
+      </svg>
+      <svg
+        class="off"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4 9v6h3.5L12 19V5L7.5 9H4z" />
+        <path d="M16.5 9.5l4 5" />
+        <path d="M20.5 9.5l-4 5" />
+      </svg>
+    </button>
+    <div id="hint" hidden>دوس في أي حتة عشان الصوت</div>
+<script>
+      (function () {
+        var loopVid = document.getElementById("v");
+        var introVid = document.getElementById("intro");
+        var song = document.getElementById("song");
+        var btn = document.getElementById("mute");
+        var hint = document.getElementById("hint");
+
+        // Load MP4 files directly. This is more reliable in iOS Safari than
+        // decoding large Base64 strings into Blob URLs.
+        loopVid.src = "loop.mp4";
+        introVid.src = "intro.mp4";
+        loopVid.load();
+        introVid.load();
+
+        // ---- intro, then the endless loop ----
+        var loopStarted = false,
+          introDone = false,
+          introWatchdog = null;
+
+        function startLoop() {
+          if (loopStarted) return;
+          loopStarted = true;
+          if (loopVid.currentTime > 0.05) {
+            try {
+              loopVid.currentTime = 0;
+            } catch (e) {}
+          }
+          var p = loopVid.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+        function endIntro() {
+          if (introDone) return;
+          introDone = true;
+          startLoop();
+          introVid.hidden = true;
+          introVid.pause();
+          introVid.removeAttribute("src");
+        }
+        function watchIntro() {
+          if (introDone) return;
+          var d = introVid.duration;
+          if (isFinite(d) && d > 0 && introVid.currentTime >= d - 0.18)
+            startLoop();
+          requestAnimationFrame(watchIntro);
+        }
+        introVid.addEventListener("ended", endIntro);
+        requestAnimationFrame(watchIntro);
+        var ip = introVid.play();
+        if (ip && ip.catch)
+          ip.catch(function () {
+            endIntro();
+          });
+        introVid.addEventListener("error", function () {
+          endIntro();
+        });
+        introWatchdog = setTimeout(function () {
+          if (!introDone && (!introVid.duration || introVid.currentTime < 0.05))
+            endIntro();
+        }, 6000);
+        loopVid.addEventListener("canplay", function () {
+          if (introDone) startLoop();
+        });
+
+        // ---- music.mp3 ----
+        var musicReady = false,
+          songOn = false,
+          gone = false;
+
+        function markPlaying() {
+          songOn = true;
+          btn.classList.remove("muted");
+          hint.classList.remove("show");
+          setTimeout(function () {
+            if (songOn) hint.hidden = true;
+          }, 750);
+        }
+        function markPaused() {
+          songOn = false;
+          btn.classList.add("muted");
+        }
+        function showHint() {
+          if (gone || !musicReady || songOn) return;
+          hint.hidden = false;
+          requestAnimationFrame(function () {
+            hint.classList.add("show");
+          });
+        }
+        function hideAll() {
+          gone = true;
+          musicReady = false;
+          btn.hidden = true;
+          hint.classList.remove("show");
+          hint.hidden = true;
+        }
+        function tryPlay() {
+          if (gone || !musicReady || songOn) return;
+          var p = song.play();
+          if (p && p.then)
+            p.then(markPlaying, function () {
+              showHint();
+            });
+          else {
+            markPlaying();
+          }
+        }
+        function musicFound() {
+          if (gone || musicReady) return;
+          musicReady = true;
+          btn.hidden = false;
+          tryPlay();
+        }
+        song.addEventListener("loadedmetadata", musicFound);
+        song.addEventListener("canplay", musicFound);
+        song.addEventListener("error", hideAll);
+        setTimeout(function () {
+          if (!musicReady) hideAll();
+        }, 5000);
+
+        // ---- first tap / click / key ----
+        function gesture(e) {
+          var t = e && e.target;
+          if (t && t.nodeType === 1 && t.closest && t.closest("#mute")) return;
+          if (musicReady && !songOn) tryPlay();
+        }
+        document.addEventListener("pointerdown", gesture);
+        document.addEventListener("touchstart", gesture);
+        document.addEventListener("click", gesture);
+        document.addEventListener("keydown", gesture);
+
+        btn.addEventListener(
+          "click",
+          function (e) {
+            e.stopPropagation();
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+            if (!musicReady) return;
+            if (song.paused) {
+              tryPlay();
+            } else {
+              song.pause();
+              markPaused();
+            }
+          },
+          true,
+        );
+      })();
+    </script>
+  </body>
+</html>
